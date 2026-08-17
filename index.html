@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Downloader Ultimate</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 16px;
+            background: #0f0c20;
+            color: #ffffff;
+            position: relative;
+            overflow-x: hidden;
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+
+        body.light-mode {
+            background: #e0e5ec;
+            color: #2d3748;
+        }
+
+        .bg-blob {
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            z-index: 0;
+            animation: floatBlob 10s infinite alternate ease-in-out;
+            transition: opacity 0.4s ease;
+        }
+
+        .blob-1 { background: #25f4ee; top: 10%; left: 10%; }
+        .blob-2 { background: #fe2c55; bottom: 10%; right: 10%; animation-delay: -5s; }
+
+        body.light-mode .bg-blob { opacity: 0.25; }
+
+        @keyframes floatBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, 50px) scale(1.15); }
+        }
+
+        .glass-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 520px;
+            padding: 1.8rem;
+            border-radius: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            transition: all 0.4s ease;
+        }
+
+        body.light-mode .glass-container {
+            background: rgba(255, 255, 255, 0.65);
+            border-color: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 20px 40px rgba(166, 180, 200, 0.3);
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .theme-toggle {
+            background: rgba(0, 0, 0, 0.06);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .header-logo { text-align: center; margin-bottom: 0.8rem; }
+        .tiktok-logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            background: #000000;
+            border-radius: 16px;
+            padding: 10px;
+            box-shadow: 0 8px 25px rgba(37, 244, 238, 0.25), 0 0 15px rgba(254, 44, 85, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .tiktok-logo svg { width: 100%; height: 100%; }
+
+        .glass-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 0.2rem;
+        }
+
+        .glass-title .highlight {
+            background: linear-gradient(135deg, #25f4ee 0%, #fe2c55 60%, #ffd93d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .glass-subtitle {
+            opacity: 0.7;
+            text-align: center;
+            font-size: 0.75rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .badge-free {
+            font-size: 0.65rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            background: rgba(37, 244, 238, 0.15);
+            border: 1px solid rgba(37, 244, 238, 0.3);
+            color: #25f4ee;
+            font-weight: 700;
+        }
+
+        body.light-mode .badge-free {
+            color: #008080;
+            background: rgba(37, 244, 238, 0.25);
+        }
+
+        .mode-tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 1rem;
+            padding: 4px;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body.light-mode .mode-tabs {
+            background: rgba(0, 0, 0, 0.05);
+            border-color: rgba(0, 0, 0, 0.08);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            background: transparent;
+            color: inherit;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0.6;
+        }
+
+        .tab-btn.active {
+            background: rgba(255, 255, 255, 0.2);
+            opacity: 1;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        body.light-mode .tab-btn.active {
+            background: #ffffff;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .input-wrapper .input-icon { position: absolute; left: 1rem; opacity: 0.5; }
+
+        .glass-input, .glass-textarea {
+            width: 100%;
+            padding: 0.85rem 5.5rem 0.85rem 2.8rem;
+            border-radius: 1.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.07);
+            color: inherit;
+            font-size: 0.85rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .glass-textarea {
+            padding: 0.85rem;
+            min-height: 90px;
+            resize: vertical;
+            border-radius: 1.2rem;
+            font-family: inherit;
+        }
+
+        body.light-mode .glass-input, body.light-mode .glass-textarea {
+            background: rgba(255, 255, 255, 0.7);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .paste-btn {
+            position: absolute;
+            right: 0.5rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.15);
+            color: inherit;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .glass-btn {
+            width: 100%;
+            padding: 0.82rem 1rem;
+            border-radius: 1.2rem;
+            border: 1px solid rgba(37, 244, 238, 0.3);
+            background: linear-gradient(135deg, rgba(37, 244, 238, 0.2) 0%, rgba(37, 244, 238, 0.05) 100%);
+            color: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .result-area {
+            margin-top: 1rem;
+            padding: 1.2rem;
+            border-radius: 1.4rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        body.light-mode .result-area {
+            background: rgba(255, 255, 255, 0.4);
+            border-color: rgba(0, 0, 0, 0.06);
+        }
+
+        .media-preview-container {
+            width: 100%;
+            margin-bottom: 0.8rem;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .media-preview-container video {
+            width: 100%;
+            max-height: 250px;
+            display: block;
+            outline: none;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 0.6rem;
+            width: 100%;
+            margin-bottom: 0.8rem;
+            max-height: 260px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .photo-card {
+            position: relative;
+            border-radius: 0.8rem;
+            overflow: hidden;
+            aspect-ratio: 1;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-card-btn {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            border: none;
+            padding: 4px 6px;
+            border-radius: 6px;
+            font-size: 0.6rem;
+            cursor: pointer;
+        }
+
+        .author-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            width: 100%;
+            margin-bottom: 0.6rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .stats-grid {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            padding: 0.6rem;
+            border-radius: 0.8rem;
+            background: rgba(255, 255, 255, 0.05);
+            margin-bottom: 0.8rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .stat-item { display: flex; align-items: center; gap: 0.3rem; }
+
+        .hashtag-box {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.15);
+            padding: 0.6rem;
+            border-radius: 0.8rem;
+            margin-bottom: 0.8rem;
+            font-size: 0.7rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .hashtag-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            opacity: 0.8;
+        }
+
+        .copy-tag-btn {
+            padding: 0.3rem 0.6rem;
+            border-radius: 0.5rem;
+            border: none;
+            background: #fe2c55;
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .download-links { display: flex; flex-direction: column; gap: 0.5rem; width: 100%; }
+        .download-links-row { display: flex; gap: 0.5rem; width: 100%; }
+
+        .download-links button {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 1rem;
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.2s ease;
+        }
+
+        .download-links button:hover { transform: translateY(-2px); }
+        .download-links button.btn-hd { background: linear-gradient(135deg, #ffd93d, #ff923c); color: #000; }
+        .download-links button.btn-sd { background: linear-gradient(135deg, #25f4ee, #00bec5); color: #000; }
+        .download-links button.btn-audio { background: linear-gradient(135deg, #fe2c55, #d11138); }
+        .download-links button .sub { font-size: 0.6rem; font-weight: 600; opacity: 0.85; }
+
+        .qr-section {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+            padding: 0.8rem;
+            background: #fff;
+            border-radius: 1rem;
+            color: #000;
+        }
+
+        .qr-section img { width: 140px; height: 140px; }
+        .qr-section span { font-size: 0.65rem; font-weight: 700; opacity: 0.8; text-align: center; }
+
+        .btn-qr-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: inherit;
+            padding: 0.54rem;
+            border-radius: 0.8rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            width: 100%;
+        }
+
+        .batch-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            width: 100%;
+        }
+
+        .batch-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.6rem;
+            border-radius: 0.8rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .batch-item img { width: 45px; height: 45px; border-radius: 0.5rem; object-fit: cover; }
+        .batch-item-info { flex: 1; overflow: hidden; }
+        .batch-item-title { font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .history-section {
+            margin-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 1rem;
+        }
+
+        body.light-mode .history-section { border-top-color: rgba(0, 0, 0, 0.1); }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .clear-history-btn { background: none; border: none; color: #fe2c55; font-size: 0.7rem; cursor: pointer; font-weight: 600; }
+
+        .history-list { display: flex; flex-direction: column; gap: 0.5rem; max-height: 160px; overflow-y: auto; }
+        .history-item { display: flex; align-items: center; gap: 0.8rem; padding: 0.5rem; border-radius: 0.8rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .history-thumb { width: 38px; height: 38px; border-radius: 0.5rem; object-fit: cover; }
+        .history-info { flex: 1; overflow: hidden; }
+        .history-title { font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .history-dl-btn { padding: 0.35rem 0.6rem; border-radius: 0.5rem; border: none; background: #25f4ee; color: #000; font-size: 0.65rem; font-weight: 700; cursor: pointer; }
+
+        .loading-spinner {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #25f4ee;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .footer { margin-top: 1.2rem; text-align: center; opacity: 0.3; font-size: 0.65rem; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+
+    <div class="glass-container">
+        <button class="theme-toggle" id="themeToggle" title="Ganti Mode">🌙</button>
+
+        <div class="header-logo">
+            <div class="tiktok-logo">
+                <svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="#25F4EE" transform="translate(-12, -10)" d="M448 209.91a210.06 210.06 0 0 1-122.77-39.25V349.38A162.55 162.55 0 1 1 185 188.31V258.8a92.41 92.41 0 1 0 57.86 86.19V0h70.52a140 140 0 0 0 134.62 139.79z"/>
+                    <path fill="#FE2C55" transform="translate(12, 10)" d="M448 209.91a210.06 210.06 0 0 1-122.77-39.25V349.38A162.55 162.55 0 1 1 185 188.31V258.8a92.41 92.41 0 1 0 57.86 86.19V0h70.52a140 140 0 0 0 134.62 139.79z"/>
+                    <path fill="#FFFFFF" d="M448 209.91a210.06 210.06 0 0 1-122.77-39.25V349.38A162.55 162.55 0 1 1 185 188.31V258.8a92.41 92.41 0 1 0 57.86 86.19V0h70.52a140 140 0 0 0 134.62 139.79z"/>
+                </svg>
+            </div>
+        </div>
+        <h1 class="glass-title">TikTok <span class="highlight">Downloader</span></h1>
+        <p class="glass-subtitle">
+            <span>Video, Slide & Audio</span> • 
+            <span class="badge-free">✦ ULTIMATE</span>
+        </p>
+
+        <div class="mode-tabs">
+            <button class="tab-btn active" id="tabSingle">Single Link</button>
+            <button class="tab-btn" id="tabBatch">Multi-Link (Batch)</button>
+        </div>
+
+        <div class="input-group">
+            <div class="input-wrapper" id="singleInputWrapper">
+                <span class="input-icon">🔗</span>
+                <input type="text" id="tiktokUrl" class="glass-input" placeholder="Tempel link TikTok..." spellcheck="false">
+                <button class="paste-btn" id="pasteBtn">📋 Tempel</button>
+            </div>
+
+            <div id="batchInputWrapper" style="display: none;">
+                <textarea id="tiktokBatchUrls" class="glass-textarea" placeholder="Tempel banyak link TikTok di sini (1 link per baris)..."></textarea>
+            </div>
+
+            <button class="glass-btn" id="downloadBtn">⚡ Proses Unduhan</button>
+        </div>
+
+        <div class="result-area" id="resultArea">
+            <div class="placeholder" id="placeholderText">
+                <span style="font-size:2rem;">🚀</span>
+                <span style="font-size:0.8rem; opacity:0.6;">Masukkan link untuk mulai</span>
+            </div>
+            <div id="resultContent" style="display:none; width:100%;"></div>
+        </div>
+
+        <div class="history-section">
+            <div class="history-header">
+                <span>🕒 Riwayat Unduhan</span>
+                <button class="clear-history-btn" id="clearHistoryBtn">Hapus Semua</button>
+            </div>
+            <div class="history-list" id="historyList">
+                <div style="font-size:0.75rem; opacity:0.5; text-align:center; padding:0.5rem;">Belum ada riwayat</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <span>✦ TIKTOK DOWNLOADER ULTIMATE ✦</span>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            const urlInput = document.getElementById('tiktokUrl');
+            const batchUrlsInput = document.getElementById('tiktokBatchUrls');
+            const pasteBtn = document.getElementById('pasteBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const placeholderText = document.getElementById('placeholderText');
+            const resultContent = document.getElementById('resultContent');
+            const historyList = document.getElementById('historyList');
+            const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+            const themeToggle = document.getElementById('themeToggle');
+
+            const tabSingle = document.getElementById('tabSingle');
+            const tabBatch = document.getElementById('tabBatch');
+            const singleInputWrapper = document.getElementById('singleInputWrapper');
+            const batchInputWrapper = document.getElementById('batchInputWrapper');
+
+            let currentMode = 'single';
+            let lastUrl = '', cacheResult = null;
+
+            // ===== DARK / LIGHT MODE =====
+            const savedTheme = localStorage.getItem('tt_theme') || 'dark';
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+                themeToggle.textContent = '☀️';
+            }
+
+            themeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('light-mode');
+                const isLight = document.body.classList.contains('light-mode');
+                themeToggle.textContent = isLight ? '☀️' : '🌙';
+                localStorage.setItem('tt_theme', isLight ? 'light' : 'dark');
+            });
+
+            // ===== TAB SWITCHING =====
+            tabSingle.addEventListener('click', () => {
+                currentMode = 'single';
+                tabSingle.classList.add('active');
+                tabBatch.classList.remove('active');
+                singleInputWrapper.style.display = 'flex';
+                batchInputWrapper.style.display = 'none';
+            });
+
+            tabBatch.addEventListener('click', () => {
+                currentMode = 'batch';
+                tabBatch.classList.add('active');
+                tabSingle.classList.remove('active');
+                batchInputWrapper.style.display = 'block';
+                singleInputWrapper.style.display = 'none';
+            });
+
+            // ===== HISTORY MANAGEMENT =====
+            function getHistory() {
+                return JSON.parse(localStorage.getItem('tt_history') || '[]');
+            }
+
+            function saveToHistory(item) {
+                let history = getHistory();
+                history = history.filter(h => h.videoUrl !== item.videoUrl);
+                history.unshift(item);
+                if (history.length > 5) history.pop();
+                localStorage.setItem('tt_history', JSON.stringify(history));
+                renderHistory();
+            }
+
+            function renderHistory() {
+                const history = getHistory();
+                if (history.length === 0) {
+                    historyList.innerHTML = `<div style="font-size:0.75rem; opacity:0.5; text-align:center; padding:0.5rem;">Belum ada riwayat</div>`;
+                    return;
+                }
+
+                historyList.innerHTML = history.map((item, index) => `
+                    <div class="history-item">
+                        <img class="history-thumb" src="${item.thumbnail || ''}" alt="thumb">
+                        <div class="history-info">
+                            <div class="history-title">${item.title || 'TikTok Content'}</div>
+                        </div>
+                        <button class="history-dl-btn" onclick="downloadFromHistory(${index})">⬇️ Unduh</button>
+                    </div>
+                `).join('');
+            }
+
+            window.downloadFromHistory = function(index) {
+                const item = getHistory()[index];
+                if (item) forceDownload(item.hdUrl || item.videoUrl, `${item.title || 'tiktok'}.mp4`);
+            };
+
+            clearHistoryBtn.addEventListener('click', () => {
+                localStorage.removeItem('tt_history');
+                renderHistory();
+            });
+
+            pasteBtn.addEventListener('click', async () => {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    urlInput.value = text;
+                    if (text.includes('tiktok')) fetchTikTok(text);
+                } catch (err) {
+                    alert('Gagal membaca clipboard.');
+                }
+            });
+
+            // ===== FETCH SINGLE TIKTOK =====
+            async function fetchTikTok(url) {
+                if (url === lastUrl && cacheResult) {
+                    showResult(cacheResult);
+                    return;
+                }
+
+                showLoading('Memproses Link & Menarik Data...');
+                const encodedUrl = encodeURIComponent(url);
+
+                try {
+                    const response = await fetch(`https://www.tikwm.com/api/?url=${encodedUrl}&hd=1`);
+                    const data = await response.json();
+
+                    if (data?.data) {
+                        let hdLink = data.data.hdplay || null;
+                        if (hdLink && !hdLink.startsWith('http')) {
+                            hdLink = `https://www.tikwm.com${hdLink}`;
+                        }
+
+                        const result = {
+                            videoUrl: data.data.play,
+                            hdUrl: hdLink,
+                            audioUrl: data.data.music,
+                            images: data.data.images || null,
+                            thumbnail: data.data.cover,
+                            title: data.data.title || 'tiktok_content',
+                            author: data.data.author?.nickname || 'TikTok User',
+                            likes: data.data.digg_count || 0,
+                            comments: data.data.comment_count || 0,
+                            shares: data.data.share_count || 0
+                        };
+
+                        lastUrl = url;
+                        cacheResult = result;
+                        showResult(result);
+                        saveToHistory(result);
+                    } else {
+                        showError('Gagal mengambil data video.');
+                    }
+                } catch (error) {
+                    showError('Terjadi kesalahan koneksi.');
+                }
+            }
+
+            // ===== BATCH MULTI-LINK =====
+            async function processBatch(urlsText) {
+                const urls = urlsText.split('\n').map(u => u.trim()).filter(u => u.includes('tiktok'));
+                if (urls.length === 0) return showError('Masukkan setidaknya satu link TikTok yang valid!');
+
+                showLoading(`Memproses ${urls.length} link...`);
+                let results = [];
+
+                for (let i = 0; i < urls.length; i++) {
+                    try {
+                        const res = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(urls[i])}&hd=1`);
+                        const data = await res.json();
+                        if (data?.data?.play) {
+                            results.push({
+                                title: data.data.title || `Video ${i+1}`,
+                                videoUrl: data.data.hdplay || data.data.play,
+                                thumbnail: data.data.cover
+                            });
+                        }
+                    } catch (e) {}
+                }
+
+                if (results.length === 0) return showError('Gagal memproses semua link.');
+
+                renderBatchResults(results);
+            }
+
+            function renderBatchResults(results) {
+                placeholderText.style.display = 'none';
+                resultContent.style.display = 'block';
+
+                let html = `<div class="batch-list">`;
+                results.forEach((item, idx) => {
+                    html += `
+                        <div class="batch-item">
+                            <img src="${item.thumbnail}">
+                            <div class="batch-item-info">
+                                <div class="batch-item-title">${item.title}</div>
+                            </div>
+                            <button class="history-dl-btn" onclick="forceDownload('${item.videoUrl}', 'tiktok_${idx+1}.mp4')">⬇️ Unduh</button>
+                        </div>`;
+                });
+                html += `</div>`;
+                resultContent.innerHTML = html;
+            }
+
+            // ===== FORCE DOWNLOAD =====
+            window.forceDownload = async function(fileUrl, fileName) {
+                showLoading('Mengunduh File...');
+                try {
+                    const res = await fetch(fileUrl);
+                    const blob = await res.blob();
+                    const blobUrl = URL.createObjectURL(blob);
+                    
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    
+                    URL.revokeObjectURL(blobUrl);
+                    showResult(cacheResult);
+                } catch (err) {
+                    window.open(fileUrl, '_blank');
+                    showResult(cacheResult);
+                }
+            };
+
+            // ===== RENDER RESULT (DENGAN PERBAIKAN QR CODE WEB LINK) =====
+            function showResult(result) {
+                placeholderText.style.display = 'none';
+                resultContent.style.display = 'block';
+
+                let html = '';
+
+                // Author & Statistik
+                html += `
+                    <div class="author-info">👤 ${result.author}</div>
+                    <div class="stats-grid">
+                        <div class="stat-item">❤️ ${result.likes.toLocaleString()}</div>
+                        <div class="stat-item">💬 ${result.comments.toLocaleString()}</div>
+                        <div class="stat-item">🔄 ${result.shares.toLocaleString()}</div>
+                    </div>`;
+
+                // Copy Hashtags
+                const hashtags = (result.title.match(/#\w+/g) || []).join(' ');
+                if (hashtags) {
+                    html += `
+                        <div class="hashtag-box">
+                            <span class="hashtag-text">${hashtags}</span>
+                            <button class="copy-tag-btn" id="copyTagsBtn">📋 Copy Tag</button>
+                        </div>`;
+                }
+
+                // Slide Foto vs Video
+                if (result.images && result.images.length > 0) {
+                    html += `<div class="photo-grid">`;
+                    result.images.forEach((imgUrl, i) => {
+                        html += `
+                            <div class="photo-card">
+                                <img src="${imgUrl}">
+                                <button class="photo-card-btn" onclick="forceDownload('${imgUrl}', 'slide_${i+1}.jpg')">⬇️ MP${i+1}</button>
+                            </div>`;
+                    });
+                    html += `</div>`;
+                } else {
+                    html += `
+                        <div class="media-preview-container">
+                            <video controls poster="${result.thumbnail}">
+                                <source src="${result.videoUrl}" type="video/mp4">
+                            </video>
+                        </div>`;
+                }
+
+                // Download Buttons
+                html += `<div class="download-links">`;
+                if (!result.images) {
+                    html += `<div class="download-links-row">`;
+                    if (result.hdUrl) {
+                        html += `<button class="btn-hd" id="btnDlHd">✨ Download HD<span class="sub">High Quality</span></button>`;
+                    }
+                    html += `<button class="btn-sd" id="btnDlSd">🎬 Download SD<span class="sub">Standar</span></button>`;
+                    html += `</div>`;
+                }
+
+                if (result.audioUrl) {
+                    html += `<button class="btn-audio" id="btnDlAudio">🎵 Download MP3 Audio</button>`;
+                }
+                html += `</div>`;
+
+                // PERBAIKAN: QR Code mengarah ke Web Anda + Parameter Video
+                const pageUrlWithParam = `${window.location.origin}${window.location.pathname}?url=${encodeURIComponent(lastUrl)}`;
+
+                html += `
+                    <button class="btn-qr-toggle" id="qrToggleBtn">📱 Tampilkan QR Code (Buka di HP)</button>
+                    <div class="qr-section" id="qrSection">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(pageUrlWithParam)}">
+                        <span>Scan untuk membuka web ini & otomatis memproses unduhan di HP Anda</span>
+                    </div>`;
+
+                resultContent.innerHTML = html;
+
+                if (hashtags) {
+                    document.getElementById('copyTagsBtn').onclick = () => {
+                        navigator.clipboard.writeText(hashtags);
+                        alert('Hashtag berhasil disalin!');
+                    };
+                }
+
+                if (document.getElementById('btnDlHd')) {
+                    document.getElementById('btnDlHd').onclick = () => forceDownload(result.hdUrl, `${result.title}_HD.mp4`);
+                }
+                if (document.getElementById('btnDlSd')) {
+                    document.getElementById('btnDlSd').onclick = () => forceDownload(result.videoUrl, `${result.title}_SD.mp4`);
+                }
+                if (document.getElementById('btnDlAudio')) {
+                    document.getElementById('btnDlAudio').onclick = () => forceDownload(result.audioUrl, `${result.title}.mp3`);
+                }
+
+                const qrBtn = document.getElementById('qrToggleBtn');
+                const qrSec = document.getElementById('qrSection');
+                qrBtn.onclick = () => {
+                    qrSec.style.display = qrSec.style.display === 'flex' ? 'none' : 'flex';
+                };
+            }
+
+            function showLoading(text) {
+                placeholderText.style.display = 'none';
+                resultContent.style.display = 'block';
+                resultContent.innerHTML = `
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:0.8rem;padding:0.5rem 0;">
+                        <div class="loading-spinner"></div>
+                        <span style="font-size:0.8rem; opacity:0.7;">${text}</span>
+                    </div>`;
+            }
+
+            function showError(msg) {
+                placeholderText.style.display = 'none';
+                resultContent.style.display = 'block';
+                resultContent.innerHTML = `<div style="color:#ff6b6b;font-size:0.8rem;text-align:center;">❌ ${msg}</div>`;
+            }
+
+            downloadBtn.addEventListener('click', () => {
+                if (currentMode === 'single') {
+                    const url = urlInput.value.trim();
+                    if (!url) return showError('Isi URL TikTok terlebih dahulu!');
+                    fetchTikTok(url);
+                } else {
+                    const urls = batchUrlsInput.value.trim();
+                    if (!urls) return showError('Isi link TikTok terlebih dahulu!');
+                    processBatch(urls);
+                }
+            });
+
+            // AUTO-PROCESS JIKA MEMBUKA HALAMAN LEWAT SCAN QR CODE HP
+            const urlParams = new URLSearchParams(window.location.search);
+            const autoUrl = urlParams.get('url');
+            if (autoUrl) {
+                urlInput.value = autoUrl;
+                fetchTikTok(autoUrl);
+            }
+
+            renderHistory();
+        })();
+    </script>
+</body>
+</html>
